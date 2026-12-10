@@ -15,8 +15,6 @@ services:
       interval: 5s
       retries: 10
 
-  # Dev shell with all Python dependencies preinstalled (see Dockerfile).
-  #   docker compose run --rm --service-ports app
   app:
     build: .
     image: au-dev
@@ -29,7 +27,7 @@ services:
       db:
         condition: service_healthy
     env_file:
-      - path: .env          # optional: put GEMINI_API_KEY here (keep .env out of git)
+      - path: .env
         required: false
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/aubank
@@ -38,6 +36,8 @@ services:
       RERANKER: overlap
       LLM_PROVIDER: gemini
       GEMINI_MODEL: gemini-3.5-flash-lite
+      ADMIN_API_KEY: AUHack2026
+      RATE_LIMIT_PER_MIN: "0"
     stdin_open: true
     tty: true
     command: bash

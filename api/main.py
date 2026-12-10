@@ -180,7 +180,10 @@ def health(pipeline: Pipeline = Depends(get_pipeline)):
 from api.admin import router as admin_router  # noqa: E402
 app.include_router(admin_router)
 
+_dist = Path(__file__).resolve().parent.parent / "web" / "dist"
 _web = Path(__file__).resolve().parent.parent / "web"
-if _web.is_dir():
-    from fastapi.staticfiles import StaticFiles  # noqa: E402
-    app.mount("/web", StaticFiles(directory=_web, html=True), name="web")   # /web/index.html, /web/admin.html
+
+if _dist.is_dir():
+    app.mount("/", StaticFiles(directory=_dist, html=True), name="frontend")
+elif _web.is_dir():
+    app.mount("/web", StaticFiles(directory=_web, html=True), name="web")

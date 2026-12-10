@@ -1,3 +1,10 @@
+FROM node:22-alpine AS frontend-builder
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
 FROM python:3.12-slim
 
 WORKDIR /app
@@ -6,17 +13,12 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DEFAULT_TIMEOUT=100 \
     PIP_RETRIES=10
 
-# Wheels are kept in a build cache that survives failed builds, and each install retries,
-# so a download cut off by a flaky connection is fetched again instead of failing the build.
-
-# 1. CPU-only PyTorch (~200 MB). The default wheel pulls in about 3 GB of NVIDIA GPU libraries.
 RUN --mount=type=cache,target=/root/.cache/pip \
     for i in 1 2 3 4 5 6; do \
       pip install torch --index-url https://download.pytorch.org/whl/cpu && exit 0; \
       echo "pip failed (attempt $i), retrying"; sleep 5; \
     done; exit 1
 
-# 2. Everything else. Rebuilt only when requirements.txt changes.
 COPY requirements.txt /tmp/requirements.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
     for i in 1 2 3 4 5 6; do \
@@ -24,5 +26,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
       echo "pip failed (attempt $i), retrying"; sleep 5; \
     done; exit 1
 
-# Code is mounted at run time (-v), so edits show up without rebuilding.
-CMD ["bash"]
+COPY . .
+COPY --from=frontend-builder /app/web/dist ./web/dist
+
+EXPOSE 8000
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
