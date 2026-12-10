@@ -1,0 +1,33 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated data: large and rebuildable (crawl, chunks, embeddings, caches)
+data/
+embed.log
+nohup.out
+
+# Eval output
+eval/results/*.md
+
+# Model downloads (Hugging Face cache inside the project)
+.cache/
+
+# Node / widget build
+node_modules/
+dist/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

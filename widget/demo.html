@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AU Bank Assistant: widget demo</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#faf7f2;color:#241d2b}
+  header{background:#7B3FA0;color:#fff;padding:18px 24px;font-size:20px;font-weight:600}
+  main{max-width:760px;margin:32px auto;padding:0 20px;line-height:1.6}
+  code{background:#eee6f5;padding:2px 6px;border-radius:4px}
+  pre{background:#241d2b;color:#f7f3ee;padding:16px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<header>Demo page (a stand-in for au.bank.in)</header>
+<main>
+  <h1>Add the assistant with one tag</h1>
+  <p>The chat button at the bottom right is added by this one line, placed before <code>&lt;/body&gt;</code>:</p>
+<pre>&lt;script src="/widget/embed.js" data-theme="#7B3FA0" data-position="bottom-right"&gt;&lt;/script&gt;</pre>
+  <p>Try: <em>FD interest rates for senior citizens</em>, <em>debit card kho gaya, kaise block karu?</em>, or press the mic and speak in English or Hindi.</p>
+</main>
+<script src="/widget/embed.js" data-theme="#7B3FA0" data-position="bottom-right"></script>
+</body>
+</html>

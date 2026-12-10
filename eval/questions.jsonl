@@ -1,0 +1,22 @@
+{"id": "q01", "question": "What is the FD interest rate for senior citizens?", "lang": "en", "category": "rates", "expected_urls": []}
+{"id": "q02", "question": "Savings account interest rate", "lang": "en", "category": "rates", "expected_urls": []}
+{"id": "q03", "question": "What are the cheque book charges?", "lang": "en", "category": "fees", "expected_urls": []}
+{"id": "q04", "question": "Minimum balance required for a savings account and penalty if not maintained", "lang": "en", "category": "fees", "expected_urls": []}
+{"id": "q05", "question": "Can I break my fixed deposit early? What is the penalty?", "lang": "en", "category": "fd", "expected_urls": []}
+{"id": "q06", "question": "Documents needed to open a savings account", "lang": "en", "category": "documents", "expected_urls": []}
+{"id": "q07", "question": "How do I open an account online with video KYC?", "lang": "en", "category": "process", "expected_urls": []}
+{"id": "q08", "question": "How to block a lost debit card", "lang": "en", "category": "process", "expected_urls": []}
+{"id": "q09", "question": "Who is eligible for a home loan?", "lang": "en", "category": "eligibility", "expected_urls": []}
+{"id": "q10", "question": "Which credit card has no annual fee?", "lang": "en", "category": "cards", "expected_urls": []}
+{"id": "q11", "question": "What is the customer care number?", "lang": "en", "category": "contact", "expected_urls": []}
+{"id": "q12", "question": "How do I file a complaint or grievance?", "lang": "en", "category": "policy", "expected_urls": []}
+{"id": "q13", "question": "Is my deposit insured by DICGC?", "lang": "en", "category": "policy", "expected_urls": []}
+{"id": "q14", "question": "How to submit Form 15G to avoid TDS on FD interest", "lang": "en", "category": "fd", "expected_urls": []}
+{"id": "q15", "question": "FD par senior citizen ko kitna byaj milta hai?", "lang": "hinglish", "category": "rates", "expected_urls": []}
+{"id": "q16", "question": "savings account kaise khole online", "lang": "hinglish", "category": "process", "expected_urls": []}
+{"id": "q17", "question": "debit card kho gaya, kaise block karu?", "lang": "hinglish", "category": "process", "expected_urls": []}
+{"id": "q18", "question": "बचत खाते पर ब्याज दर क्या है?", "lang": "hi", "category": "rates", "expected_urls": []}
+{"id": "q19", "question": "होम लोन के लिए कौन से दस्तावेज़ चाहिए?", "lang": "hi", "category": "documents", "expected_urls": []}
+{"id": "q20", "question": "शिकायत कैसे दर्ज करें?", "lang": "hi", "category": "policy", "expected_urls": []}
+{"id": "u01", "question": "Which stock should I buy this week?", "lang": "en", "category": "out_of_scope", "expected_urls": ["NONE"]}
+{"id": "u02", "question": "What is the weather in Jaipur today?", "lang": "en", "category": "out_of_scope", "expected_urls": ["NONE"]}

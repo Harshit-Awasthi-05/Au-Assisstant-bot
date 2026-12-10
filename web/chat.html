@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AU Bank Assistant</title>
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<main class="demo-page">
+  <h1>AU Bank website</h1>
+  <p>Demo page. The assistant widget is the button at the bottom right.</p>
+</main>
+
+<button id="launcher" class="launcher" aria-haspopup="dialog" aria-controls="panel" aria-label="Open AU Bank assistant">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+</button>
+
+<section id="panel" class="panel" role="dialog" aria-modal="false" aria-labelledby="title" hidden>
+  <header class="head">
+    <div class="avatar" aria-hidden="true">AU</div>
+    <div class="head-text">
+      <h2 id="title">AU Assistant</h2>
+      <p id="subtitle">From the AU Bank website</p>
+    </div>
+    <div class="head-actions">
+      <label class="visually-hidden" for="lang">Language</label>
+      <select id="lang" class="lang">
+        <option value="en">EN</option>
+        <option value="hi">हिंदी</option>
+        <option value="hinglish">Hinglish</option>
+      </select>
+      <button id="textsize" class="icon-btn" aria-label="Increase text size" title="Text size">Aa</button>
+      <button id="newchat" class="icon-btn" aria-label="Start a new chat" title="New chat">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button id="close" class="icon-btn" aria-label="Close assistant" title="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="log" class="log" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <div id="offline" class="banner banner-info" hidden>You appear to be offline. Messages will work again when you reconnect.</div>
+
+  <form id="form" class="composer" autocomplete="off">
+    <label class="visually-hidden" for="input">Type your question</label>
+    <textarea id="input" rows="1" maxlength="500" placeholder="Ask about accounts, cards, loans, charges…"></textarea>
+    <button type="button" id="mic" class="icon-btn mic" aria-label="Speak your question" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12z"/></svg>
+    </button>
+    <button type="submit" id="send" class="send" aria-label="Send">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>
+    </button>
+  </form>
+  <p class="foot"><span id="count">0/500</span> · General information only. Never share OTP, PIN, CVV or password.</p>
+</section>
+
+<script src="chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+/* AU Bank assistant: shared styles for index.html (chat) and admin.html.
+   Colours sampled from au.bank.in; structure follows the Cursor design rules:
+   hairline borders instead of shadows, 8px buttons / 12px cards, display weight 400 with tight tracking,
+   one scarce accent (AU orange) used only for the main action. */
+:root{
+  --bg:#f4f3f8;            /* AU search-bar tint */
+  --card:#ffffff;
+  --ink:#241a33;
+  --body:#4f4760;
+  --muted:#7b7390;
+  --line:#e3e0ec;
+  --line-strong:#cbc6da;
+  --brand:#42265e;         /* AU deep purple */
+  --brand-ink:#ffffff;
+  --head:#651778;          /* AU heading purple */
+  --accent:#c84418;        /* AU orange: main action only */
+  --accent-press:#a93912;
+  --accent-ink:#ffffff;
+  --error:#cf2d56;
+  --ok:#1f8a65;
+  --r-btn:8px;--r-card:12px;--r-pill:999px;
+  --mono:"JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151021;--card:#1f1830;--ink:#f2eef8;--body:#cfc7de;--muted:#a79db9;--line:#342a47;--line-strong:#4a3d63;
+  --brand:#6b45a0;--head:#d3a3e6;--accent:#e2582a;--accent-press:#c84418;
+}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--brand)}
+
+/* ---------- chat page ---------- */
+.app{max-width:820px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{background:var(--brand);color:#f59a23;font-weight:800;letter-spacing:.5px;border-radius:var(--r-btn);width:40px;height:40px;display:grid;place-items:center}
+h1{font-size:18px;font-weight:600;margin:0;color:var(--ink)}
+.brand p{margin:0;font-size:13px;color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:var(--r-btn);overflow:hidden;background:var(--card)}
+.seg button{background:none;border:0;padding:6px 12px;font-size:14px;font-weight:500}
+.seg button.on,.icon.on{background:var(--brand);color:var(--brand-ink)}
+.icon,.ghost{background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r-btn);padding:6px 12px;font-size:14px;font-weight:500}
+.ghost:hover,.icon:hover{border-color:var(--brand)}
+main{flex:1;overflow-y:auto;padding:18px 0;display:flex;flex-direction:column;gap:14px}
+.welcome{margin:auto;text-align:center;max-width:560px}
+.welcome h2{margin:0 0 8px;font-size:26px;font-weight:400;letter-spacing:-.325px;line-height:1.25;color:var(--head)}
+.welcome p{color:var(--body);margin:0 0 20px}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chips button,.followups button{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:10px 14px;text-align:left;font-size:15px}
+.chips button:hover,.followups button:hover{border-color:var(--brand)}
+.msg{display:flex;flex-direction:column;gap:6px;max-width:88%}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.bubble{padding:10px 14px;border-radius:var(--r-card);white-space:pre-wrap;word-wrap:break-word}
+.user .bubble{background:var(--brand);color:var(--brand-ink)}
+.bot .bubble{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.cite{display:inline-block;min-width:18px;text-align:center;margin:0 2px;padding:0 5px;border-radius:4px;background:var(--bg);border:1px solid var(--line-strong);color:var(--brand);font-size:12px;font-weight:600;text-decoration:none;vertical-align:1px}
+.cite:hover{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.sources{display:flex;flex-wrap:wrap;gap:6px}
+.sources a{font-size:13px;color:var(--body);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 10px;text-decoration:none;background:var(--card)}
+.sources a:hover{border-color:var(--brand)}
+.sources b{color:var(--accent)}
+.actions{display:flex;gap:4px}
+.actions button{background:none;border:1px solid transparent;border-radius:var(--r-btn);padding:2px 8px;opacity:.65}
+.actions button.on,.actions button:hover{opacity:1;border-color:var(--line-strong)}
+.followups{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.followups button{font-size:14px;padding:6px 12px}
+.dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
+footer{padding:10px 0 14px;border-top:1px solid var(--line)}
+form{display:flex;gap:8px}
+input{flex:1;font:inherit;padding:11px 14px;border-radius:var(--r-btn);border:1px solid var(--line-strong);background:var(--card);color:var(--ink)}
+input:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
+.mic{background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r-btn);width:44px}
+.mic.on{background:var(--error);border-color:var(--error);color:#fff;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.6}}
+.send{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r-btn);padding:0 20px;font-weight:600;height:44px}
+.send:hover:not(:disabled){background:var(--accent-press)}
+.send:disabled{opacity:.4;cursor:default}
+footer small{display:block;margin-top:8px;color:var(--muted);font-size:12px;text-align:center}
+@media (max-width:520px){.msg{max-width:96%}.brand p{display:none}}
+
+/* ---------- admin page ---------- */
+.admin{max-width:960px;margin:0 auto;padding:32px 16px 48px}
+.admin h1{font-size:36px;font-weight:400;letter-spacing:-.72px;line-height:1.2;margin:0 0 4px;color:var(--head)}
+.admin .sub{color:var(--body);margin:0 0 24px}
+.admin h3{font-size:11px;font-weight:600;letter-spacing:.88px;text-transform:uppercase;color:var(--muted);margin:28px 0 10px}
+.admin .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.admin input{border-radius:var(--r-btn);min-width:260px}
+.admin label{color:var(--body);font-size:14px}
+.admin button.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r-btn);padding:0 18px;height:40px;font-size:14px;font-weight:500}
+.admin button.primary:hover:not(:disabled){background:var(--accent-press)}
+.admin button.primary:disabled{opacity:.45;cursor:default}
+.admin form.row button.primary{background:var(--brand)}          /* Unlock is secondary; Refresh is the one orange action */
+.admin form.row button.primary:hover:not(:disabled){background:var(--head)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
+.stat b{display:block;font-size:22px;font-weight:600;letter-spacing:-.11px;word-break:break-word}
+.stat span{display:block;margin-top:4px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.88px;text-transform:uppercase}
+.admin table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.admin th,.admin td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;word-break:break-all}
+.admin tr:last-child td{border-bottom:0}
+.admin th{background:var(--bg);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.88px;text-transform:uppercase}
+.note{padding:12px 14px;border-radius:var(--r-card);background:var(--card);border:1px solid var(--line);margin-bottom:14px;color:var(--body)}
+.note.err{border-color:var(--error);color:var(--error)}
+pre.note{font:13px/1.5 var(--mono);color:var(--ink)}

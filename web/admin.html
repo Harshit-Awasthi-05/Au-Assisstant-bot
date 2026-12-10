@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AU Assistant Admin</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3/dist/htm.umd.js"></script>
+<script>
+const { useState, useEffect, useCallback } = React;
+const html = htm.bind(React.createElement);
+const API = (window.AU_API || "").replace(/\/$/, "");
+
+function Admin() {
+  const [key, setKey] = useState(() => { try { return sessionStorage.getItem("au_admin_key") || ""; } catch (e) { return ""; } });
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [msg, setMsg] = useState("");
+  const [full, setFull] = useState(false);
+
+  const call = useCallback(async (path, opts) => {
+    const res = await fetch(API + path, { ...opts, headers: { "X-Admin-Key": key, "Content-Type": "application/json" } });
+    if (res.status === 401 || res.status === 403) throw new Error("Wrong or missing admin key.");
+    if (res.status === 503) throw new Error("Admin is disabled: ADMIN_API_KEY is not set on the server.");
+    if (!res.ok) throw new Error("Server error " + res.status);
+    return res.json();
+  }, [key]);
+
+  const refresh = useCallback(async () => {
+    setErr("");
+    try { setData(await call("/admin/status")); } catch (e) { setErr(e.message); }
+  }, [call]);
+
+  useEffect(() => {
+    if (!key) return;
+    try { sessionStorage.setItem("au_admin_key", key); } catch (e) {}
+    refresh();
+    const t = setInterval(refresh, 5000);
+    return () => clearInterval(t);
+  }, [key]);
+
+  const start = async () => {
+    setMsg(""); setErr("");
+    try {
+      const r = await call("/admin/refresh", { method: "POST", body: JSON.stringify({ full }) });
+      setMsg(r.message || "Crawl started.");
+      refresh();
+    } catch (e) { setErr(e.message); }
+  };
+
+  const [draft, setDraft] = useState("");
+  const rep = (data && data.report) || {};
+  const failures = (data && data.failures) || [];
+  const running = data && data.running;
+
+  return html`<div class="admin">
+    <h1>Crawl admin</h1>
+    <p class="sub">Content freshness for the AU Bank assistant</p>
+    <form class="row" onSubmit=${(e) => { e.preventDefault(); setKey(draft); }}>
+      <input type="password" placeholder="Admin key" value=${draft} onInput=${(e) => setDraft(e.target.value)} autocomplete="off" />
+      <button class="primary" type="submit">Unlock</button>
+    </form>
+    ${err ? html`<div class="note err">${err}</div>` : null}
+    ${msg ? html`<div class="note">${msg}</div>` : null}
+    ${data ? html`
+      <div class="row">
+        <button class="primary" disabled=${running} onClick=${start}>${running ? "Crawl running…" : "Refresh content"}</button>
+        <label style="align-self:center"><input type="checkbox" checked=${full} onChange=${(e) => setFull(e.target.checked)} style="min-width:0" /> Full re-crawl</label>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${running ? "Running" : "Idle"}</b><span>Status</span></div>
+        <div class="stat"><b>${rep.pages_crawled ?? rep.pages ?? "-"}</b><span>Pages crawled</span></div>
+        <div class="stat"><b>${failures.length}</b><span>Failures</span></div>
+        <div class="stat"><b>${rep.finished_at || rep.generated_at || "-"}</b><span>Last report</span></div>
+      </div>
+      <h3>Failures</h3>
+      ${failures.length === 0 ? html`<div class="note">No failures in the latest report.</div>` : html`
+        <table><thead><tr><th>URL</th><th>Reason</th></tr></thead><tbody>
+          ${failures.map((f, i) => html`<tr key=${i}><td>${f.url || String(f)}</td><td>${f.error || f.reason || ""}</td></tr>`)}
+        </tbody></table>`}
+      ${data.log_tail ? html`<h3>Last crawl output</h3><pre class="note" style="overflow:auto;white-space:pre-wrap">${data.log_tail}</pre>` : null}
+    ` : null}
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${Admin} />`);
+</script>
+</body>
+</html>
