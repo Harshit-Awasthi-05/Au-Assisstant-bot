@@ -84,7 +84,8 @@ The embed step reports `truncated_inputs`; aim for roughly zero.
 ## Step 4 — Database + hybrid search
 
 ```bash
-cp .env.example .env            # then load it: set -a; source .env; set +a
+cp .env.example .env            # set a long random ADMIN_API_KEY before using Compose
+# Then load it for local Python commands: set -a; source .env; set +a
 docker compose up -d db         # Postgres 16 + pgvector (also creates aubank_test for tests)
 
 python -m indexer.store --model cohere-multilingual-v3        # load chunks + vectors

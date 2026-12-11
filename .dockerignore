@@ -1,0 +1,14 @@
+@"
+.git/
+.venv/
+venv/
+.cache/
+data/
+__pycache__/
+*.pyc
+.env
+.env.*
+frontend/node_modules/
+web/dist/
+aubank.dump
+"@ | Set-Content -Encoding utf8 .dockerignore

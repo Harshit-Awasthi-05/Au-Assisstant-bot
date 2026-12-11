@@ -14,9 +14,11 @@ Endpoints
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
 import time
+import uuid
 from pathlib import Path
 from typing import Literal
 
@@ -29,6 +31,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from api.rag.pipeline import MAX_MESSAGE_CHARS, Pipeline
+
+log = logging.getLogger(__name__)
 
 app = FastAPI(title="AU Bank Assistant API", version="0.1.0",
               description="Answers questions using only AU Bank website content, with citations.")
@@ -131,6 +135,10 @@ class ResetRequest(BaseModel):
 
 # ---------------------------------------------------------------- routes
 
+def _sse(ev: dict) -> str:
+    return f"event: {ev['type']}\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n"
+
+
 @app.post("/v1/chat", response_model=ChatResponse)
 def chat(req: ChatRequest, pipeline: Pipeline = Depends(get_pipeline), _: None = Depends(rate_limit)):
     return pipeline.answer(req.message, req.session_id)
@@ -139,8 +147,20 @@ def chat(req: ChatRequest, pipeline: Pipeline = Depends(get_pipeline), _: None =
 @app.post("/v1/chat/stream")
 def chat_stream(req: ChatRequest, pipeline: Pipeline = Depends(get_pipeline), _: None = Depends(rate_limit)):
     def events():
-        for ev in pipeline.run(req.message, req.session_id):
-            yield f"event: {ev['type']}\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n"
+        saw_done = False
+        try:
+            for ev in pipeline.run(req.message, req.session_id):
+                if ev.get("type") == "done":
+                    saw_done = True
+                yield _sse(ev)
+        except Exception:
+            # Not BaseException: a client disconnect (GeneratorExit) must still close normally.
+            log.exception("chat stream failed")
+        if not saw_done:
+            # Guarantee every stream ends with a complete `done` frame, even after
+            # a mid-stream failure or a pipeline branch that forgot to emit one.
+            yield _sse({"type": "done", "status": "error", "message_id": uuid.uuid4().hex})
+
     return StreamingResponse(events(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 

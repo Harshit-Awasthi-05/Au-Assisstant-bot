@@ -102,48 +102,117 @@ function dispatchSseFrame(frame: string, callbacks: StreamCallbacks) {
   }
 }
 
+const STREAM_IDLE_TIMEOUT_MS = 30_000;
+
 export async function streamChat(
   baseUrl: string,
   message: string,
   sessionId: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
-  const response = await fetch(`${baseUrl}/v1/chat/stream`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, session_id: sessionId }),
-  });
+  const controller = new AbortController();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    const error: HttpError = new Error(errorText || `HTTP ${response.status}`);
-    error.status = response.status;
-    throw error;
-  }
+  // Idle timeout: aborts only if nothing arrives for STREAM_IDLE_TIMEOUT_MS.
+  const armTimer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, STREAM_IDLE_TIMEOUT_MS);
+  };
 
-  const reader = response.body?.getReader();
-  if (!reader) {
-    throw new Error('Streaming is not supported by this browser.');
-  }
+  // Let the caller cancel too (e.g. user hits "stop").
+  const onExternalAbort = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  signal?.addEventListener('abort', onExternalAbort, { once: true });
 
-  const decoder = new TextDecoder();
-  let buffer = '';
+  let sawDone = false;
+  const wrapped: StreamCallbacks = {
+    ...callbacks,
+    onDone: (data) => {
+      sawDone = true;
+      callbacks.onDone?.(data);
+    },
+  };
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
+  try {
+    armTimer();
 
-    buffer += decoder.decode(value, { stream: true });
-    const frames = buffer.split(/\r?\n\r?\n/);
-    buffer = frames.pop() ?? '';
+    const response = await fetch(`${baseUrl}/v1/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, session_id: sessionId }),
+      signal: controller.signal,
+    });
 
-    for (const frame of frames) {
-      dispatchSseFrame(frame, callbacks);
+    if (!response.ok) {
+      const errorText = await response.text();
+      const error: HttpError = new Error(errorText || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
     }
-  }
 
-  if (buffer.trim()) {
-    dispatchSseFrame(buffer, callbacks);
+    const reader = response.body?.getReader();
+    if (!reader) {
+      throw new Error('Streaming is not supported by this browser.');
+    }
+
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let readFailed = false;
+    let readError: unknown;
+    let lockReleaseFailed = false;
+    let lockReleaseError: unknown;
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        armTimer(); // data arrived, reset idle timer
+
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = frames.pop() ?? '';
+
+        for (const frame of frames) {
+          dispatchSseFrame(frame, wrapped);
+        }
+      }
+    } catch (err) {
+      readFailed = true;
+      readError = err;
+      try {
+        await reader.cancel();
+      } catch {
+        // Preserve the original read or dispatch failure.
+      }
+    } finally {
+      try {
+        reader.releaseLock();
+      } catch (err) {
+        lockReleaseFailed = true;
+        lockReleaseError = err;
+      }
+    }
+
+    if (readFailed) throw readError;
+    if (lockReleaseFailed) throw lockReleaseError;
+
+    if (!sawDone) {
+      throw new Error('Stream ended before the response completed.');
+    }
+  } catch (err) {
+    if (timedOut) {
+      throw new Error('Chat request timed out. Please try again.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onExternalAbort);
   }
 }
 
